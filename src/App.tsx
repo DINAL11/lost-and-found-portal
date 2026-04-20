@@ -1,14 +1,9 @@
-import { useState } from 'react';
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
 import './App.css';
 import { HashRouter, Route, Routes } from 'react-router';
-import CounterPage from './CounterPage';
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
-import LayoutDefault from './LayoutDefault';
 import HomePage from './HomePage';
 import LoginPage from './LoginPage';
 import RegisterPage from './RegisterPage';
@@ -38,8 +33,6 @@ import AdminRetrieve from './AdminRetrieve';
 import ResponsiveAppBar from './components/ResponsiveAppBar'; // Add import
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <AuthProvider>
       <HashRouter>
@@ -70,7 +63,6 @@ function App() {
           <Route path="/my-items" element={<MyItemsPage />} />
           <Route path="/user-dashboard" element={<UserDashboard />} />
           <Route path="/edit/:type/:id" element={<DeleteAndEditByID />} />
-          <Route path="/admin-retrieve" element={<AdminRetrieve />} />
         </Routes>
       </HashRouter>
     </AuthProvider>

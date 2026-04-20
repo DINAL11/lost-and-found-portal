@@ -102,19 +102,19 @@ function LoginPage() {
             <Box
                 sx={{
                     display: 'flex',
-                    height: '100vh',
+                    minHeight: '100vh',
                     flexDirection: { xs: 'column', md: 'row' },
                     justifyContent: 'center',
                     alignItems: 'stretch',
-                    bgcolor: '#f5f5f5',
+                    bgcolor: 'background.default',
                 }}
             >
                 {/* Left Panel */}
                 <Box
                     sx={{
-                        background: 'linear-gradient(180deg, #0d47a1, #1976d2)',
+                        background:
+                            'linear-gradient(165deg, rgba(13,148,136,0.95) 0%, rgba(15,23,42,0.98) 50%, rgba(88,28,135,0.5) 100%)',
                         flex: 1,
-                        bgcolor: 'primary.main',
                         color: 'white',
                         display: 'flex',
                         flexDirection: 'column',
@@ -122,15 +122,24 @@ function LoginPage() {
                         justifyContent: 'center',
                         padding: 4,
                         textAlign: 'center',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.1), transparent 45%)',
+                            pointerEvents: 'none',
+                        },
                     }}
                 >
-                    <Typography variant="h4" fontWeight="bold" mb={1}>
+                    <Typography variant="h4" fontWeight="bold" mb={1} sx={{ position: 'relative', zIndex: 1, fontFamily: '"Syne", sans-serif' }}>
                         Welcome to
                     </Typography>
-                    <Box component="img" src="./logo.png" alt="Logo" sx={{ width: "auto", height: "auto", mb: 1 }} />
-                    <Typography variant="h5" mb={2}>Lost & Found Portal</Typography>
-                    <Typography variant="body2" maxWidth={300}>
-                        Access your account and hope your items find their home!
+                    <Box component="img" src="./logo.png" alt="Logo" sx={{ width: "auto", height: "auto", mb: 1, position: 'relative', zIndex: 1 }} />
+                    <Typography variant="h5" mb={2} sx={{ position: 'relative', zIndex: 1, fontFamily: '"Syne", sans-serif', fontWeight: 800 }}>Reunite</Typography>
+                    <Typography variant="body2" maxWidth={300} sx={{ position: 'relative', zIndex: 1, opacity: 0.92 }}>
+                        Sign in to manage listings, claims, and messages in your space.
                     </Typography>
                 </Box>
 
@@ -138,7 +147,9 @@ function LoginPage() {
                 <Box
                     sx={{
                         flex: 1,
-                        bgcolor: 'white',
+                        bgcolor: 'background.paper',
+                        borderLeft: { md: '1px solid' },
+                        borderColor: { md: 'glass.border' },
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',

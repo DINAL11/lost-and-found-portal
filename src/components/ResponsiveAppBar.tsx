@@ -11,10 +11,9 @@ import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
-import AdbIcon from '@mui/icons-material/Adb';
 import { useNavigate } from 'react-router';
-import { useCookies } from 'react-cookie';
 import NotificationIcon from './NotificationIcon';
+import SpacePicker from './SpacePicker';
 import { useAuth } from './AuthContext';
 import logo from './logo.png';
 
@@ -26,13 +25,7 @@ function ResponsiveAppBar() {
   const navigate = useNavigate();
   const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(null);
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
-  const [cookies] = useCookies(['is_admin', 'session_id']);
   const { isAuthenticated, isAdmin, logout } = useAuth();
-
-  // For debugging admin status
-  React.useEffect(() => {
-    console.log("Auth state in NavBar:", { isAuthenticated, isAdmin, cookieAdmin: cookies.is_admin });
-  }, [isAuthenticated, isAdmin, cookies.is_admin]);
 
   const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElNav(event.currentTarget);
@@ -50,9 +43,7 @@ function ResponsiveAppBar() {
   };
 
   const redirectToPage = (page: string) => {
-    var pageName = page.toLowerCase();
-    //@ts-ignore
-    pageName = pageName.replaceAll(' ', '-');
+    const pageName = page.toLowerCase().replaceAll(' ', '-');
 
     if(pageName == "claim-item") {
       navigate("/claim");
@@ -131,7 +122,7 @@ function ResponsiveAppBar() {
           </Box>
           {/* <AdbIcon sx={{ display: { xs: 'flex', md: 'none' }, mr: 1 }} /> */}
           <Typography
-            variant="h5"
+            variant="h6"
             noWrap
             component="a"
             onClick={() => {redirectToPage("home")}}
@@ -139,16 +130,32 @@ function ResponsiveAppBar() {
               mr: 2,
               display: { xs: 'flex', md: 'none' },
               flexGrow: 1,
-              fontFamily: 'monospace',
-              fontWeight: 700,
-              letterSpacing: '.3rem',
+              fontFamily: '"Syne", sans-serif',
+              fontWeight: 800,
+              letterSpacing: '-0.02em',
               color: 'inherit',
               textDecoration: 'none',
             }}
           >
-            Lost and Found
+            Reunite
           </Typography>
-          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
+          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, alignItems: 'center' }}>
+            <Typography
+              variant="h6"
+              component="a"
+              onClick={() => { redirectToPage('home'); }}
+              sx={{
+                mr: 3,
+                fontFamily: '"Syne", sans-serif',
+                fontWeight: 800,
+                letterSpacing: '-0.02em',
+                color: 'inherit',
+                textDecoration: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              Reunite
+            </Typography>
             {pages.map((page) => (
               <Button
                 key={page}
@@ -176,6 +183,10 @@ function ResponsiveAppBar() {
               >Admin Console</Button>
               )
             }
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', mr: { xs: 1, md: 2 } }}>
+            <SpacePicker />
           </Box>
           
           {/* Notification icon */}

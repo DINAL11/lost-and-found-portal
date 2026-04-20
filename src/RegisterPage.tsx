@@ -1,10 +1,22 @@
 import React from 'react';
 import LayoutDefault from './LayoutDefault';
-import { Box, Button, TextField, Typography, useMediaQuery, Alert } from "@mui/material";
-import RocketIcon from '@mui/icons-material/Rocket';
-import { Formik, Form, Field, FormikErrors } from 'formik';
+import {
+  Box,
+  Button,
+  TextField,
+  Typography,
+  useMediaQuery,
+  Alert,
+  ToggleButton,
+  ToggleButtonGroup,
+  FormControl,
+  FormLabel,
+} from '@mui/material';
+import { Formik, Form, Field, type FormikHelpers } from 'formik';
 import * as yup from 'yup';
 import { useNavigate } from 'react-router-dom';
+import { SPACE_TYPES, type SpaceTypeId } from './constants/spaceTypes';
+import { useSpace } from './context/SpaceContext';
 
 // Validation schema
 const registerSchema = yup.object().shape({
@@ -39,27 +51,38 @@ const registerSchema = yup.object().shape({
     confirmPassword: yup
         .string()
         .required('Please confirm your password')
-        .oneOf([yup.ref('password')], 'Passwords must match')
+        .oneOf([yup.ref('password')], 'Passwords must match'),
+    spaceTypeId: yup
+        .string()
+        .oneOf(SPACE_TYPES.map((s) => s.id))
+        .required('Choose an area type'),
 });
 
-const initialValues = {
+const emptyValues = {
     firstName: "",
     lastName: "",
     username: "",
     email: "",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
+    spaceTypeId: "campus" as SpaceTypeId,
 };
 
-type FormValues = typeof initialValues & {
+type FormValues = typeof emptyValues & {
     server?: string;
 };
 
 function RegisterPage() {
   const isMobile = useMediaQuery('(max-width:600px)');
   const navigate = useNavigate();
+  const { spaceTypeId: contextSpaceId, setSpaceTypeId } = useSpace();
 
-  const handleSubmit = async (values: FormValues, { setSubmitting, setErrors }: any) => {
+  const initialValues = { ...emptyValues, spaceTypeId: contextSpaceId };
+
+  const handleSubmit = async (
+    values: FormValues,
+    { setSubmitting, setErrors }: FormikHelpers<FormValues>,
+  ) => {
     try {
       const response = await fetch("./Backend/register.php", {
         method: "POST",
@@ -77,13 +100,14 @@ function RegisterPage() {
       if (data.status !== "success") {
         setErrors({ server: data.message || "Registration failed." });
       } else {
+        setSpaceTypeId(values.spaceTypeId);
         // Show success message and redirect after 2 seconds
         setErrors({ server: `success:${data.message}` });
         setTimeout(() => {
           navigate('/login');
         }, 2000);
       }
-    } catch (error) {
+    } catch {
       setErrors({ server: "Server error. Please try again." });
     } finally {
       setSubmitting(false);
@@ -102,7 +126,8 @@ function RegisterPage() {
         {/* Welcome Left Section */}
         <Box
           sx={{
-            background: 'linear-gradient(180deg, #0d47a1, #1976d2)',
+            background:
+              'linear-gradient(165deg, rgba(13,148,136,0.95) 0%, rgba(15,23,42,0.98) 48%, rgba(88,28,135,0.55) 100%)',
             color: 'white',
             flex: 1,
             display: 'flex',
@@ -112,11 +137,23 @@ function RegisterPage() {
             padding: 4,
             borderTopLeftRadius: '12px',
             borderBottomLeftRadius: '12px',
+            position: 'relative',
+            overflow: 'hidden',
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              inset: 0,
+              background: 'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.12), transparent 45%)',
+              pointerEvents: 'none',
+            },
           }}
         >
-          <Box component="img" src="./logo.png" alt="Logo" sx={{ width: "auto", height: "auto", mb: 1 }} />
-          <Typography align="center" mt={2} maxWidth="300px">
-            Welcome to Lost & Found Portal! Sign up to get started.
+          <Box component="img" src="./logo.png" alt="Logo" sx={{ width: "auto", height: "auto", mb: 1, position: 'relative', zIndex: 1 }} />
+          <Typography variant="h5" sx={{ fontFamily: '"Syne", sans-serif', fontWeight: 800, position: 'relative', zIndex: 1 }}>
+            Reunite
+          </Typography>
+          <Typography align="center" mt={2} maxWidth="300px" sx={{ position: 'relative', zIndex: 1, opacity: 0.92 }}>
+            Create your account and pick the kind of place you use most—we will scope listings here as multi-space rolls out.
           </Typography>
         </Box>
 
@@ -124,19 +161,24 @@ function RegisterPage() {
         <Box
           sx={{
             flex: 1,
-            backgroundColor: 'white',
+            bgcolor: 'background.paper',
             padding: 4,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             borderTopRightRadius: '12px',
             borderBottomRightRadius: '12px',
-            boxShadow: isMobile ? 'none' : '0px 4px 20px rgba(0,0,0,0.1)',
+            border: '1px solid',
+            borderColor: 'glass.border',
+            boxShadow: isMobile ? 'none' : '0 24px 60px rgba(0,0,0,0.35)',
             width: isMobile ? '100%' : 'auto',
           }}
         >
-          <Typography variant="h5" gutterBottom sx={{ mb: 3 }}>
+          <Typography variant="h5" gutterBottom sx={{ mb: 1, fontFamily: '"Syne", sans-serif', fontWeight: 800 }}>
             Create your account
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            Choose your area type so the experience matches your community.
           </Typography>
 
           <Formik<FormValues>
@@ -145,9 +187,51 @@ function RegisterPage() {
             onSubmit={handleSubmit}
             validateOnBlur
             validateOnChange
+            enableReinitialize
           >
-            {({ errors, touched, isSubmitting, isValid, dirty }) => (
+            {({ errors, touched, isSubmitting, isValid, dirty, values, setFieldValue, setFieldTouched }) => (
               <Form>
+                <FormControl fullWidth sx={{ mb: 3 }}>
+                  <FormLabel sx={{ mb: 1.5, color: 'text.secondary', fontSize: 14 }}>
+                    Primary area type
+                  </FormLabel>
+                  <ToggleButtonGroup
+                    exclusive
+                    value={values.spaceTypeId}
+                    onChange={(_, v: SpaceTypeId | null) => {
+                      if (v) {
+                        setFieldValue('spaceTypeId', v);
+                        setFieldTouched('spaceTypeId', true);
+                      }
+                    }}
+                    sx={{
+                      flexWrap: 'wrap',
+                      gap: 1,
+                      justifyContent: 'flex-start',
+                      '& .MuiToggleButton-root': {
+                        borderRadius: '12px !important',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        py: 1,
+                        px: 1.5,
+                      },
+                    }}
+                  >
+                    {SPACE_TYPES.map((s) => (
+                      <ToggleButton key={s.id} value={s.id} size="small">
+                        {s.shortLabel}
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                  {errors.spaceTypeId && (
+                    <Typography variant="caption" color="error" sx={{ mt: 1 }}>
+                      {errors.spaceTypeId}
+                    </Typography>
+                  )}
+                </FormControl>
+
                 <Field
                   as={TextField}
                   name="firstName"
